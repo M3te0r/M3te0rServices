@@ -25,12 +25,6 @@ http:
         address: http://bouncer-traefik:8080/api/v1/forwardAuth
         trustForwardHeader: true
 
-    nextcloud-mx:
-      redirectRegex:
-        regex: "https://(.*)/.well-known/(?:card|cal)dav"
-        permanent: true
-        replacement: "https://$${1}/remote.php/dav"
-
     redirect-tls-mw:
       headers:
         SSLRedirect: true
@@ -78,24 +72,6 @@ http:
       tls:
         certResolver: default
 
-    router-plex:
-      entryPoints:
-      - http
-      - https
-      service: service-plex
-      rule: "Host(`plex.mete0r.fr`)"
-      tls:
-        certResolver: default
-
-    router-jackett:
-      entryPoints:
-      - http
-      - https
-      service: service-jackett
-      rule: "Host(`jackett.mete0r.fr`)"
-      tls:
-        certResolver: default
-
     router-lidarr:
       entryPoints:
       - http
@@ -129,24 +105,6 @@ http:
       - https
       service: service-bazarr
       rule: "Host(`bazarr.mete0r.fr`)"
-      tls:
-        certResolver: default
-
-    router-ombi:
-      entryPoints:
-      - http
-      - https
-      service: service-ombi
-      rule: "Host(`ombi.mete0r.fr`)"
-      tls:
-        certResolver: default
-
-    router-tautulli:
-      entryPoints:
-      - http
-      - https
-      service: service-tautulli
-      rule: "Host(`tautulli.mete0r.fr`)"
       tls:
         certResolver: default
 
@@ -195,17 +153,6 @@ http:
       - https
       service: service-jellyseerr
       rule: "Host(`jellyseerr.mete0r.fr`)"
-      tls:
-        certResolver: default
-
-    router-nextcloud:
-      middlewares:
-        - nextcloud-mx
-      entryPoints:
-      - http
-      - https
-      service: service-nextcloud
-      rule: "Host(`cloud.mete0r.fr`)"
       tls:
         certResolver: default
 
@@ -272,18 +219,6 @@ http:
         - url: http://192.168.2.220:8123
         passHostHeader: true
 
-    service-plex:
-      loadBalancer:
-        servers:
-        - url: http://192.168.2.87:32400
-        passHostHeader: true
-
-    service-jackett:
-      loadBalancer:
-        servers:
-        - url: http://192.168.2.110:9117
-        passHostHeader: true
-
     service-lidarr:
       loadBalancer:
         servers:
@@ -306,18 +241,6 @@ http:
       loadBalancer:
         servers:
         - url: http://192.168.2.65:6767
-        passHostHeader: true
-
-    service-ombi:
-      loadBalancer:
-        servers:
-        - url: http://192.168.2.23:8822
-        passHostHeader: true
-
-    service-tautulli:
-      loadBalancer:
-        servers:
-        - url: http://192.168.2.23:8181
         passHostHeader: true
 
     service-status:
@@ -343,14 +266,6 @@ http:
       loadBalancer:
         servers:
         - url: http://192.168.2.239:5690/
-        passHostHeader: true
-
-
-    service-nextcloud:
-      loadBalancer:
-        serversTransport: mytransport
-        servers:
-        - url: https://192.168.2.117/
         passHostHeader: true
 
 
