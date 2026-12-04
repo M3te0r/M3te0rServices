@@ -137,16 +137,6 @@ http:
       tls:
         certResolver: default
 
-    router-accounts-jellyfin-controller:
-      entryPoints:
-      - http
-      - https
-      service: service-accounts-jellyfin-controller
-      rule: "Host(`accounts-jellyfin.mete0r.fr`)"
-      tls:
-        certResolver: default
-
-
     router-jellyseerr:
       entryPoints:
       - http
@@ -162,18 +152,6 @@ http:
       - https
       service: service-wizarr
       rule: "Host(`wizarr.mete0r.fr`)"
-      tls:
-        certResolver: default
-
-
-    router-metube:
-      middlewares:
-        - basic-auth
-      entryPoints:
-      - http
-      - https
-      service: service-metube
-      rule: "Host(`yt-dl.mete0r.fr`)"
       tls:
         certResolver: default
 
@@ -262,13 +240,6 @@ http:
         - url: http://192.168.2.108:8096/
         passHostHeader: true
 
-    service-accounts-jellyfin-controller:
-      loadBalancer:
-        servers:
-        - url: http://192.168.2.239:5690/
-        passHostHeader: true
-
-
     service-wizarr:
       loadBalancer:
         servers:
@@ -280,12 +251,6 @@ http:
       loadBalancer:
         servers:
         - url: http://192.168.2.95:5055/
-        passHostHeader: true
-
-    service-metube:
-      loadBalancer:
-        servers:
-        - url: http://192.168.2.194:8081/
         passHostHeader: true
 
     service-it-tools:
