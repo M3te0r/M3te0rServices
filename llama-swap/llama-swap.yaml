@@ -1,0 +1,27 @@
+healthCheckTimeout: 600   # a 35B on CPU can take a while to load
+logLevel: info
+sendLoadingState: true
+unloadTimeout: 10
+globalConcurrencyLimit: 0
+maxRequestBodyMB: 250
+
+
+
+models:
+  synchopate-qwen4-35b:
+    name: "synchopate-qwen4-35b"
+    cmd: >
+      /llama-modchip/llama-server
+      --model /models/qwen4-35B-A3B/Synchopate-Qwen4-35B-A3B-MaxQ-32GB-AllInOne.gguf
+      --spec-type routecrack2 -seal kv k4v2
+      -c 327680 -fa on
+      -ctk q8_0 -ctv q8_0
+      -ctkd q8_0 -ctvd q8_0
+      -t 16
+      -b 2048 -ub 2048
+      -lv 3
+      --jinja
+      --port ${PORT}
+      --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0
+    capabilities:
+      tools: true

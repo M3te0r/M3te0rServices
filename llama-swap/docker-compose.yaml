@@ -1,7 +1,7 @@
 services:
   llama-swap:
     image: ghcr.io/mostlygeek/llama-swap:unified-cuda13
-    container_name: mariadb
+    container_name: llama-swap
     hostname: llama-swap
     restart: always
     ports:
@@ -9,6 +9,7 @@ services:
     volumes:
       - /home/m3te0r/models:/models
       - /home/m3te0r/llama-modchip:/llama-modchip
+      - /home/m3te0r/llama-swap/llama-swap.yaml:/models/llama-swap.yaml
     environment:
       LLAMA_SWAP_CONFIG: /models/llama-swap.yaml
       LLAMA_SWAP_LISTEN: 0.0.0.0:8080
