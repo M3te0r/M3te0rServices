@@ -10,9 +10,10 @@ models:
   synchopate-qwen4-35b:
     name: "synchopate-qwen4-35b"
     cmd: >
-      /llama-modchip/workspace/bin/llama-server-modchip-linux-x86_64-avx512 
+      /llama-modchip/workspace/bin/llama-server-modchip-linux-x86_64-avx512
       --model /models/qwen4-35B-A3B/Synchopate-Qwen4-35B-A3B-MaxQ-32GB-AllInOne.gguf
-      --spec-type routecrack2 --sealkv k4v2 --spec-draft-n-max 2
+      --spec-type routecrack2 --sealkv k4v2 --spec-draft-n-max 3
+      --sf1bit-lmhead both
       --repack
       -c 327680 -fa on
       -ctk q8_0 -ctv q8_0
@@ -26,3 +27,6 @@ models:
       --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0
     capabilities:
       tools: true
+    env:
+      - "MODCHIP_PIN_CORES=1"
+      - "RC_TABLES_DIR=/nonexistent"
