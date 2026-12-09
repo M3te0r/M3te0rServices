@@ -52,7 +52,7 @@ target. Documented aliases:
 | Host | Address | Alias / notes |
 |---|---|---|
 | Proxmox host | `192.168.2.231` / `proxmox.me3te0r.fr` | SSH or Web UI; user varies |
-| Docker host VM | _TBD_ | Traefik, nebula_sync, transmission/OpenVPN, atelier creation |
+| Docker host VM | `m3te0r@192.168.2.6` | Traefik, nebula_sync, transmission/OpenVPN, atelier creation; this repo is cloned at `~/M3te0rServices` |
 | LLM VM | _TBD_ | llama-swap (llama.cpp / llama-modchip) |
 | LXCs | _TBD_ | Proxmox helper-script services |
 | Pi-hole | _TBD_ | DNS + DHCP, runs outside Proxmox on Freebox Delta |
@@ -61,6 +61,42 @@ target. Documented aliases:
 
 Agents should not assume a canonical SSH user; check with the operator when
 access to a specific host is needed.
+
+## Traefik operations
+
+- The dynamic config (`traefik/dynamic/dynamic-conf.yml`) is loaded by the
+  file provider with `watch: true`: config-only changes reload automatically.
+  A `docker restart traefik` is only needed as a fallback.
+- The Traefik VM runs its own clone of this repo; changes must be pushed and
+  then pulled on the VM (`~/M3te0rServices`) before they take effect.
+- Verify a router is loaded on the VM:
+  `curl -s http://localhost:8080/api/http/routers | grep <router-name>`.
+- End-to-end test of a route: `curl -sk --resolve <host>:443:127.0.0.1
+  https://<host>/` from the VM.
+
+## Exposed services
+
+Registry of services served through Traefik. Derived from
+`traefik/dynamic/dynamic-conf.yml`, which remains the source of truth —
+update both when adding or removing a service.
+
+| Hostname | Service | Backend |
+|---|---|---|
+| `home.mete0r.fr` | Home Assistant | `192.168.2.220:8123` |
+| `lidarr.mete0r.fr` | Lidarr | `192.168.2.44:8686` |
+| `radarr.mete0r.fr` | Radarr | `192.168.2.85:7878` |
+| `sonarr.mete0r.fr` | Sonarr | `192.168.2.45:8989` |
+| `bazarr.mete0r.fr` | Bazarr | `192.168.2.65:6767` |
+| `status.mete0r.fr` | Uptime/status | `192.168.2.154:3001/status/m3te0r` |
+| `crafty.mete0r.fr` | Crafty Controller | `https://192.168.2.23:8443` |
+| `jellyfin.mete0r.fr` | Jellyfin | `192.168.2.108:8096` |
+| `jellyseerr.mete0r.fr` | Jellyseerr | `192.168.2.95:5055` |
+| `wizarr.mete0r.fr` | Wizarr | `192.168.2.239:5690` |
+| `it-tools.mete0r.fr` | IT-Tools | `192.168.2.177:80` |
+| `immich.mete0r.fr` | Immich | `192.168.2.185:2283` |
+| `proxmox.mete0r.fr` | Proxmox Web UI | `https://192.168.2.231:8006` |
+| `openwebui.mete0r.fr` | Open WebUI (LXC) | `192.168.2.20:8080` |
+| `traefik.mete0r.fr` | Traefik dashboard | internal (`api@internal`, basic-auth) |
 
 ## Hard rules
 
