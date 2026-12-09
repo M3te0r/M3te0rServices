@@ -183,6 +183,15 @@ http:
       tls:
         certResolver: default
 
+    router-openwebui:
+      entryPoints:
+      - http
+      - https
+      service: service-openwebui
+      rule: "Host(`openwebui.mete0r.fr`)"
+      tls:
+        certResolver: default
+
   services:
     service-homeassistant:
       loadBalancer:
@@ -270,4 +279,10 @@ http:
         serversTransport: mytransport
         servers:
         - url: https://192.168.2.231:8006
+        passHostHeader: true
+
+    service-openwebui:
+      loadBalancer:
+        servers:
+        - url: http://192.168.2.20:8080
         passHostHeader: true
