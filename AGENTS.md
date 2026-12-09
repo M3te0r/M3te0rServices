@@ -96,6 +96,7 @@ update both when adding or removing a service.
 | `immich.mete0r.fr` | Immich | `192.168.2.185:2283` |
 | `proxmox.mete0r.fr` | Proxmox Web UI | `https://192.168.2.231:8006` |
 | `openwebui.mete0r.fr` | Open WebUI (LXC) | `192.168.2.20:8080` |
+| `llama.mete0r.fr` | llama-swap (LLM VM) | `192.168.2.80:9292` (API-key protected) |
 | `traefik.mete0r.fr` | Traefik dashboard | internal (`api@internal`, basic-auth) |
 
 ## Hard rules

@@ -192,6 +192,15 @@ http:
       tls:
         certResolver: default
 
+    router-llama:
+      entryPoints:
+      - http
+      - https
+      service: service-llama
+      rule: "Host(`llama.mete0r.fr`)"
+      tls:
+        certResolver: default
+
   services:
     service-homeassistant:
       loadBalancer:
@@ -285,4 +294,10 @@ http:
       loadBalancer:
         servers:
         - url: http://192.168.2.20:8080
+        passHostHeader: true
+
+    service-llama:
+      loadBalancer:
+        servers:
+        - url: http://192.168.2.80:9292
         passHostHeader: true
