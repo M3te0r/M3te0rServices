@@ -14,3 +14,4 @@ services:
       LLAMA_SWAP_CONFIG: /models/llama-swap.yaml
       LLAMA_SWAP_LISTEN: 0.0.0.0:8080
       LLAMA_SWAP_WATCH_CONFIG: "true"
+      LLAMA_SWAP_KEY: ${LLAMA_SWAP_KEY}

@@ -1,5 +1,11 @@
 healthCheckTimeout: 600   # a 35B on CPU can take a while to load
 logLevel: info
+
+# Require an API key for every request (see docs/kb guide: api-keys-and-auth).
+# The key is provided via the LLAMA_SWAP_KEY env var (.env on the host);
+# config loading fails if it is not set.
+apiKeys:
+  - "${env.LLAMA_SWAP_KEY}"
 sendLoadingState: true
 unloadTimeout: 10
 globalConcurrencyLimit: 0
