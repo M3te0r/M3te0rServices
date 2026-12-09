@@ -25,6 +25,7 @@ models:
       --jinja
       --port ${PORT}
       --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0
+      --mmproj /models/qwen4-35B-A3B/mmproj-Qwen4-35B-A3B-BF16.gguf
     capabilities:
       tools: true
     env:
