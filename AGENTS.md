@@ -98,6 +98,9 @@ New stacks must follow the patterns already used in this repo:
 - Mount host config read-only (`:ro`) wherever the container only reads it.
 - Secrets via environment variables sourced from `.env`, referenced as
   `${VAR}` in the compose file.
+- When stopping or starting a stack with `docker compose down` or
+  `docker compose up`, always pass `--remove-orphans` so containers left
+  over from removed services don't keep running.
 
 ## Scripts
 
