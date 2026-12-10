@@ -53,7 +53,7 @@ target. Documented aliases:
 |---|---|---|
 | Proxmox host | `192.168.2.231` / `proxmox.me3te0r.fr` | SSH or Web UI; user varies |
 | Docker host VM | `m3te0r@192.168.2.6` | Traefik, nebula_sync, transmission/OpenVPN, atelier creation; this repo is cloned at `~/M3te0rServices` |
-| LLM VM | _TBD_ | llama-swap (llama.cpp / llama-modchip) |
+| LLM VM | `m3te0r@192.168.2.80` | llama-swap (llama.cpp / llama-modchip), API on port `9292`; this repo is cloned at `~/M3te0rServices` |
 | LXCs | _TBD_ | Proxmox helper-script services |
 | Pi-hole | _TBD_ | DNS + DHCP, runs outside Proxmox on Freebox Delta |
 
@@ -73,6 +73,28 @@ access to a specific host is needed.
   `curl -s http://localhost:8080/api/http/routers | grep <router-name>`.
 - End-to-end test of a route: `curl -sk --resolve <host>:443:127.0.0.1
   https://<host>/` from the VM.
+- Traefik streams responses by default — SSE/streaming endpoints work as-is;
+  no buffering middleware is attached to application routers.
+
+## LLM VM operations
+
+- llama-swap listens on `9292` on the host (container port `8080`); its config
+  hot-reloads via `LLAMA_SWAP_WATCH_CONFIG=true`.
+- **API-key auth**: every request needs the API key. It lives in
+  `~/M3te0rServices/llama-swap/.env` on the host (`chmod 600`, gitignored) and
+  is referenced in `llama-swap.yaml` as `${env.LLAMA_SWAP_KEY}`.
+- **Key rotation**: update `.env` on the host, then `docker compose up -d` in
+  `~/M3te0rServices/llama-swap`. No repo change needed. For zero-downtime
+  rotation, list both old and new keys in `apiKeys` (upstream supports it).
+- If `LLAMA_SWAP_KEY` is unset, llama-swap refuses to start — intentional,
+  so it fails loud instead of running open.
+
+## Remote operations
+
+- Remote commands over WSL→SSH should pass scripts base64-encoded: nested
+  quoting gets silently corrupted across the hops, producing bogus results.
+- Keep secrets on their host; do not ferry them between machines for testing
+  (run the test where the secret lives instead).
 
 ## Exposed services
 
