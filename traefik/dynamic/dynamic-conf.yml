@@ -16,14 +16,23 @@ http:
         usersfile: "/traefik-dashboard-users"
 
 
-    opencloud-limit:
-      buffering:
-        maxRequestBodyBytes: 32212254720
+    # Looser CSP for Open WebUI: PDF/file previews rely on <object>/<embed>,
+    # so object-src is intentionally omitted here. Router middlewares run
+    # after the entrypoint chain, so this overrides common-sec-mw's CSP.
+    openwebui-csp-mw:
+      headers:
+        customResponseHeaders:
+          Content-Security-Policy: "frame-ancestors 'self'; base-uri 'self'"
+
+    rate-limit-mw:
+      rateLimit:
+        average: 500
+        burst: 300
 
     crowdsec-bouncer:
       forwardauth:
         address: http://bouncer-traefik:8080/api/v1/forwardAuth
-        trustForwardHeader: true
+        trustForwardHeader: false
 
     redirect-tls-mw:
       headers:
@@ -36,7 +45,7 @@ http:
       headers:
         customResponseHeaders:
           X-Robots-Tag: "noindex,nofollow,nosnippet,noarchive,notranslate,noimageindex"
-          X-XSS-PROTECTION: 1
+          Content-Security-Policy: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'"
           server: ""
           x-powered-by: ""
         accessControlAllowMethods: 'GET, OPTIONS, PUT, POST, PATCH, DELETE'
@@ -47,11 +56,9 @@ http:
         browserXssFilter: true
         customFrameOptionsValue: "SAMEORIGIN"
         referrerPolicy: "same-origin"
-    jellyfin-mw:
-      headers:
-        customFrameOptionsValue: 'allow-from https://jellyfin.mete0r.fr'
-
   serversTransports:
+    # NOTE: certificate verification is skipped for LAN backends using
+    # self-signed certs (Crafty, Proxmox). Accepted risk: LAN-internal only.
     mytransport:
       insecureSkipVerify: true
 
@@ -127,8 +134,6 @@ http:
         certResolver: default
 
     router-jellyfin-controller:
-      middlewares:
-        - jellyfin-mw
       entryPoints:
       - http
       - https
@@ -184,6 +189,8 @@ http:
         certResolver: default
 
     router-openwebui:
+      middlewares:
+        - openwebui-csp-mw@file
       entryPoints:
       - http
       - https
@@ -204,13 +211,11 @@ http:
   services:
     service-homeassistant:
       loadBalancer:
-        serversTransport: mytransport
         servers:
         - url: http://192.168.2.220:8123
         passHostHeader: true
     service-homeassistant-ws:
       loadBalancer:
-        serversTransport: mytransport
         servers:
         - url: http://192.168.2.220:8123
         passHostHeader: true

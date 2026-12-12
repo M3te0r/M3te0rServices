@@ -40,6 +40,8 @@ services:
     user: 1000:1000
     command: -config.file=/etc/loki/loki-config.yml
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     expose:
       - 3100
     ports:
@@ -51,6 +53,8 @@ services:
     image: grafana/promtail:latest
     container_name: promtail
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     command: -config.file=/etc/promtail/promtail-config.yml
     expose:
       - 9080
@@ -59,7 +63,7 @@ services:
     depends_on:
       - loki
     volumes:
-      - /var/log:/var/log
+      - /var/log:/var/log:ro
       - ./logs:/var/log/traefik
       - ./promtail:/etc/promtail
 
@@ -74,9 +78,6 @@ services:
     ports:
       - "80:80"
       - "443:443"
-      # # The Web UI (enabled by --api.insecure=true)
-      - "8080:8080"
-      - "8088:8088"
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
@@ -93,7 +94,7 @@ services:
       driver: "json-file"
       options:
         max-file: "1"
-        max-size: "2048m"
+        max-size: "250m"
 
     deploy:
       placement:
