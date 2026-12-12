@@ -18,6 +18,7 @@ accessLog:
       defaultMode: drop # drop all headers per default
       names:
           User-Agent: keep # log user agent strings
+          CF-Connecting-IP: keep # real client IP for tunnel-proxied traffic
 
 api:
   insecure: true
