@@ -20,20 +20,6 @@ services:
       - no-new-privileges:true
     restart: unless-stopped
 
-  bouncer-traefik:
-    image: docker.io/fbonalair/traefik-crowdsec-bouncer:latest
-    container_name: bouncer-traefik
-    environment:
-      CROWDSEC_BOUNCER_API_KEY: ${CROWDSEC_BOUNCER_API_KEY}
-      CROWDSEC_AGENT_HOST: crowdsec:8080
-    networks:
-      - traefik-public
-    depends_on:
-      - crowdsec
-    restart: unless-stopped
-    security_opt:
-      - no-new-privileges:true
-
   loki:
     image: grafana/loki:2.9.14
     container_name: loki
@@ -110,6 +96,7 @@ services:
       # CF-Connecting-IP is only trusted from the cloudflared proxy (192.168.2.222);
       # all other peers are checked by their real address.
       - traefik.http.middlewares.crowdsec-bouncer.plugin.bouncer.enabled=true
+      - traefik.http.middlewares.crowdsec-bouncer.plugin.bouncer.remediationHeadersCustomName=cs-remediation
       - traefik.http.middlewares.crowdsec-bouncer.plugin.bouncer.crowdsecMode=stream
       - traefik.http.middlewares.crowdsec-bouncer.plugin.bouncer.crowdseclapischeme=http
       - traefik.http.middlewares.crowdsec-bouncer.plugin.bouncer.crowdseclapihost=crowdsec:8080
