@@ -45,7 +45,7 @@ entryPoints:
     address: :80
     http:
       middlewares:
-        - crowdsec-bouncer@file
+        - crowdsec-bouncer@docker
       redirections:
         entryPoint:
           to: https
@@ -65,7 +65,7 @@ entryPoints:
               - "*.mete0r.fr"
       middlewares:
         - rate-limit-mw@file
-        - crowdsec-bouncer@file
+        - crowdsec-bouncer@docker
         - redirect-tls-mw@file
         - common-sec-mw@file
         - compress-mw@file
@@ -74,6 +74,12 @@ entryPoints:
 
   metrics:
     address: :8088
+
+experimental:
+  plugins:
+    bouncer:
+      moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
+      version: v1.8.4
 
 providers:
   providersThrottleDuration: 2s

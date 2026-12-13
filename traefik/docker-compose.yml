@@ -105,6 +105,16 @@ services:
     labels:
       #- traefik.constraint-label=traefik-public
       - traefik.enable=true
+      # CrowdSec bouncer plugin (replaces the forwardAuth bouncer-traefik container).
+      # Key is injected from traefik/.env at container creation; never commit it.
+      # CF-Connecting-IP is only trusted from the cloudflared proxy (192.168.2.222);
+      # all other peers are checked by their real address.
+      - traefik.http.middlewares.crowdsec-bouncer.plugin.bouncer.crowdsecMode=stream
+      - traefik.http.middlewares.crowdsec-bouncer.plugin.bouncer.crowdseclapischeme=http
+      - traefik.http.middlewares.crowdsec-bouncer.plugin.bouncer.crowdseclapihost=crowdsec:8080
+      - traefik.http.middlewares.crowdsec-bouncer.plugin.bouncer.crowdseclapikey=${CROWDSEC_BOUNCER_API_KEY}
+      - traefik.http.middlewares.crowdsec-bouncer.plugin.bouncer.forwardedHeadersCustomName=CF-Connecting-IP
+      - traefik.http.middlewares.crowdsec-bouncer.plugin.bouncer.forwardedHeadersTrustedIPs=192.168.2.222
       - traefik.http.routers.dashboard.rule=Host(`traefik.mete0r.fr`) && (PathPrefix(`/api`) || PathPrefix(`/dashboard`))
       - traefik.http.routers.dashboard.tls=true
       - traefik.http.routers.dashboard.service=api@internal
