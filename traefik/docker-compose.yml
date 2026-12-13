@@ -103,6 +103,10 @@ services:
       - traefik.http.middlewares.crowdsec-bouncer.plugin.bouncer.crowdseclapikey=${CROWDSEC_BOUNCER_API_KEY}
       - traefik.http.middlewares.crowdsec-bouncer.plugin.bouncer.forwardedHeadersCustomName=CF-Connecting-IP
       - traefik.http.middlewares.crowdsec-bouncer.plugin.bouncer.forwardedHeadersTrustedIPs=192.168.2.222
+      # LAN clients bypass the bouncer (accepted risk: compromised LAN devices
+      # are not filtered). Remote/tunnel clients are still checked by their
+      # real public IP via CF-Connecting-IP.
+      - traefik.http.middlewares.crowdsec-bouncer.plugin.bouncer.clientTrustedIPs=192.168.2.0/24
       - traefik.http.routers.dashboard.rule=Host(`traefik.mete0r.fr`) && (PathPrefix(`/api`) || PathPrefix(`/dashboard`))
       - traefik.http.routers.dashboard.tls=true
       - traefik.http.routers.dashboard.service=api@internal
