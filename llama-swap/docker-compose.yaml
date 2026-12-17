@@ -9,6 +9,7 @@ services:
     volumes:
       - /home/m3te0r/models:/models
       - /home/m3te0r/llama-modchip:/llama-modchip
+      - /home/m3te0r/ik_llama.cpp:/ik_llama.cpp
       - /home/m3te0r/M3te0rServices/llama-swap/llama-swap.yaml:/models/llama-swap.yaml
     environment:
       LLAMA_SWAP_CONFIG: /models/llama-swap.yaml
