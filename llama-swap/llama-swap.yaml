@@ -41,7 +41,7 @@ models:
   ik-llama-qwen4-35b-a3b:
     name: "ik-llama-qwen4-35b-a3b"
     cmd: >
-      /ik_llama/build/bin/llama-server
+      /ik_llama.cpp/build/bin/llama-server
       --model /models/qwen4-35B-A3B-unsloth/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
       --spec-type mtp:n_max=3
       -c 327680 -fa on
