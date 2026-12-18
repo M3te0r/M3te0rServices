@@ -18,7 +18,7 @@ models:
     cmd: >
       /llama-modchip/workspace/bin/llama-server-modchip-linux-x86_64-avx512
       --model /models/qwen4-35B-A3B/Synchopate-Qwen4-35B-A3B-MaxQ-32GB-AllInOne.gguf
-      --spec-type routecrack2 --sealkv k4v2 --spec-draft-n-max 3
+      --spec-type routecrack2 --sealkv k4v2 --spec-draft-n-max 5
       --sf1bit-lmhead both
       --repack
       -c 327680 -fa on
@@ -33,7 +33,7 @@ models:
       --mmproj /models/qwen4-35B-A3B/mmproj-Qwen4-35B-A3B-BF16.gguf
       -np 1
       -ngl 0
-      --sparse-relu2
+      --sparse-relu2 full
     capabilities:
       tools: true
     env:
