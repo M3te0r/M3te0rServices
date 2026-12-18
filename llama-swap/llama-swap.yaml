@@ -26,13 +26,14 @@ models:
       -ctkd q8_0 -ctvd q8_0
       -t 15 -tb 15 --threads-http 2
       --poll 0 --poll-batch 0 --cache-ram 0
-      -b 4096 -ub 2048
       -lv 3
       --jinja
       --port ${PORT}
       --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0
       --mmproj /models/qwen4-35B-A3B/mmproj-Qwen4-35B-A3B-BF16.gguf
       -np 1
+      -ngl 0
+      --sparse-relu2
     capabilities:
       tools: true
     env:
@@ -44,23 +45,21 @@ models:
     cmd: >
       /ik_llama.cpp/build/bin/llama-server
       --model /models/qwen4-35B-A3B-unsloth/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf
+      --mmproj /models/qwen4-35B-A3B-unsloth/mmproj-BF16.gguf
       --spec-type mtp:n_max=3
       -c 327680 -fa on
       -ctk q8_0 -ctv q8_0
       -ctkd q8_0 -ctvd q8_0
       -t 15 -tb 15 --threads-http 2
-      -b 2048 -ub 1024
       -rtr -dple
       --jinja
       --port ${PORT}
       --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0
-      --mmproj /models/qwen4-35B-A3B-unsloth/mmproj-BF16.gguf
       -muge
       -cram 16384
       -gr
       -np 1
-      --mtp-requantize-output-tensor q8_0
-      -ot per_layer_token_embd=CPU
+      -ngl 0
     capabilities:
       tools: true
 
@@ -69,23 +68,21 @@ models:
     cmd: >
       /ik_llama.cpp/build/bin/llama-server
       --model /models/qwen4-35B-A3B-atomicchat/Qwen4-35B-A3B-Uncensored-AD-Q4_K_M-00001-of-00002.gguf
+      --mmproj /models/qwen4-35B-A3B-atomicchat/mmproj-Qwen4-35B-A3B-BF16.gguf
       --spec-type mtp:n_max=3
       -c 327680 -fa on
       -ctk q8_0 -ctv q8_0
       -ctkd q8_0 -ctvd q8_0
       -t 15 -tb 15 --threads-http 2
-      -b 2048 -ub 1024
       -rtr -dple
       --jinja
       --port ${PORT}
       --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0
-      --mmproj /models/qwen4-35B-A3B-atomicchat/mmproj-Qwen4-35B-A3B-BF16.gguf
       -muge
       -cram 16384
       -gr
       -np 1
-      --mtp-requantize-output-tensor q8_0
-      -ot per_layer_token_embd=CPU
+      -ngl 0
     capabilities:
       tools: true
 
@@ -96,22 +93,20 @@ models:
     cmd: >
       /ik_llama.cpp/build/bin/llama-server
       --model /models/qwen4-35B-A3B-lmstudio/Qwen4-35B-A3B-Q4_K_M.gguf
+      --mmproj /models/qwen4-35B-A3B-lmstudio/mmproj-Qwen4-35B-A3B-BF16.gguf
       --spec-type mtp:n_max=3
       -c 327680 -fa on
       -ctk q8_0 -ctv q8_0
       -ctkd q8_0 -ctvd q8_0
       -t 15 -tb 15 --threads-http 2
-      -b 2048 -ub 1024
       -rtr -dple
       --jinja
       --port ${PORT}
       --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0
-      --mmproj /models/qwen4-35B-A3B-lmstudio/mmproj-Qwen4-35B-A3B-BF16.gguf
       -muge
       -cram 16384
       -gr
       -np 1
-      --mtp-requantize-output-tensor q8_0
-      -ot per_layer_token_embd=CPU
+      -ngl 0
     capabilities:
       tools: true
