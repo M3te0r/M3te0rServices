@@ -69,6 +69,7 @@ models:
       /ik_llama.cpp/build/bin/llama-server
       --model /models/qwen4-35B-A3B-atomicchat/Qwen4-35B-A3B-Uncensored-AD-Q4_K_M-00001-of-00002.gguf
       --mmproj /models/qwen4-35B-A3B-atomicchat/mmproj-Qwen4-35B-A3B-BF16.gguf
+      --lora /models/qwen4-35B-A3B-atomicchat/Qwen4-35B-A3B-Uncensored-Repair-LoRA.gguf
       --spec-type mtp:n_max=3
       -c 327680 -fa on
       -ctk q8_0 -ctv q8_0
