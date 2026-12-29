@@ -4,6 +4,11 @@
 log:
   level: "INFO"
   filePath: "/var/log/traefik/traefik.log"
+  # Native rotation of traefik.log (lumberjack). The access log has no
+  # native rotation; it is rotated by logrotate via SIGUSR1 - see
+  # /etc/logrotate.d/traefik and split-dns-https.md.
+  maxSize: 10
+  maxBackups: 3
 accessLog:
   filePath: "/var/log/traefik/access.log"
   format: json

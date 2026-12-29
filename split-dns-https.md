@@ -364,18 +364,37 @@ once, for every service:
   backends log the real client, and the access log records it in the
   `request_X-Forwarded-For` field.
 - The CrowdSec bouncer keeps resolving the client IP itself from
-  `Cf-Connecting-IP` (`forwardedHeadersCustomName`), so blocks are enforced
-  against the real client. Caveat: CrowdSec's stock log parser keys on
-  `ClientHost`, which Traefik computes before middlewares run — log-based
-  scenario detection therefore still attributes tunnel traffic to the
-  cloudflared peer (pre-existing behavior). The resolved IP is in the access
-  log if that ever needs revisiting.
+  `Cf-Connecting-IP` (`forwardedHeadersCustomName`), so community-blocklist
+  and manual bans are enforced against the real client. Known gap: CrowdSec's
+  stock `traefik-logs` parser keys on `ClientHost` (the tunnel peer — Traefik
+  computes it before middlewares run), and the stock `whitelists` parser then
+  drops events sourced from private IPs — so log-based scenario detection
+  (brute force, CVE, DoS) is currently inert for tunnel traffic. The resolved
+  client IP is in the access log (`request_X-Forwarded-For`); teaching a
+  CrowdSec parser to attribute from that header would revive detection.
 
 To verify: `curl` a service through the tunnel (public DNS) and check
 `traefik/logs/access.log` — `ClientHost` stays `192.168.2.222` while
 `request_X-Forwarded-For` and `request_Cf-Connecting-Ip` hold the real client
 IP. If cloudflared ever moves, update `real-ip-mw` (dynamic-conf.yml) **and**
 the bouncer labels (docker-compose.yml) together.
+
+---
+
+## Access Log Rotation
+
+Traefik does not rotate the access log natively: on `SIGUSR1` it closes and
+reopens the file, which lets logrotate do the work (documented Traefik
+mechanism). `traefik/logrotate/traefik` — symlinked to
+`/etc/logrotate.d/traefik` on the Docker host VM — rotates
+`traefik/logs/access.log` daily or past 100 MB, keeps 14 compressed
+generations in `/var/log/traefik-rotated/` (`olddir`, outside CrowdSec's
+`/var/log/traefik/*` acquisition glob), and signals Traefik afterwards.
+CrowdSec's tailer follows the rotation on its own — no restart needed.
+
+The main `traefik.log` uses Traefik's own native rotation
+(`log.maxSize: 10` / `log.maxBackups: 3` in `traefik.yaml`, backed by
+lumberjack).
 
 ---
 

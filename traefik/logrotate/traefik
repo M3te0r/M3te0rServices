@@ -1,0 +1,34 @@
+# Traefik access log rotation.
+#
+# Traefik has NO native rotation for the access log file; on SIGUSR1 it closes
+# and reopens the file, which lets logrotate do the work (documented Traefik
+# mechanism - see the "Log Rotation" section of
+# https://doc.traefik.io/traefik/reference/install-configuration/observability/logs-and-accesslogs/).
+#
+# Deployed on the Docker host VM as:
+#   ln -s /home/m3te0r/M3te0rServices/traefik/logrotate/traefik /etc/logrotate.d/traefik
+#
+# Notes:
+# - olddir keeps rotated/compressed backups OUTSIDE /var/log/traefik/, so
+#   CrowdSec's acquisition glob (/var/log/traefik/*) never tails them (tailing
+#   a .gz produces a stream of UnmarshalJSON errors in the CrowdSec logs).
+# - CrowdSec's tailer follows the rotation on its own (nxadm/tail ReOpen);
+#   no CrowdSec restart is needed.
+# - The main traefik.log is rotated natively by Traefik itself (log.maxSize /
+#   log.maxBackups in traefik.yaml); its compressed backups land in the same
+#   directory and will only matter if traefik.log ever exceeds maxSize.
+/home/m3te0r/M3te0rServices/traefik/logs/access.log
+{
+    daily
+    maxsize 100M
+    rotate 14
+    compress
+    delaycompress
+    missingok
+    notifempty
+    create 0644 m3te0r m3te0r
+    olddir /var/log/traefik-rotated/
+    postrotate
+        docker kill -s USR1 traefik >/dev/null 2>&1 || true
+    endscript
+}
