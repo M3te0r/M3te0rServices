@@ -385,8 +385,9 @@ the bouncer labels (docker-compose.yml) together.
 
 Traefik does not rotate the access log natively: on `SIGUSR1` it closes and
 reopens the file, which lets logrotate do the work (documented Traefik
-mechanism). `traefik/logrotate/traefik` — symlinked to
-`/etc/logrotate.d/traefik` on the Docker host VM — rotates
+mechanism). `traefik/logrotate/traefik` — deployed as a copy at
+`/etc/logrotate.d/traefik` on the Docker host VM (logrotate refuses
+symlinks there) — rotates
 `traefik/logs/access.log` daily or past 100 MB, keeps 14 compressed
 generations in `/var/log/traefik-rotated/` (`olddir`, outside CrowdSec's
 `/var/log/traefik/*` acquisition glob), and signals Traefik afterwards.

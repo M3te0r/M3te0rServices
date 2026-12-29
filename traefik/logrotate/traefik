@@ -5,8 +5,11 @@
 # mechanism - see the "Log Rotation" section of
 # https://doc.traefik.io/traefik/reference/install-configuration/observability/logs-and-accesslogs/).
 #
-# Deployed on the Docker host VM as:
-#   ln -s /home/m3te0r/M3te0rServices/traefik/logrotate/traefik /etc/logrotate.d/traefik
+# Deployed on the Docker host VM as a COPY (logrotate refuses symlinks in
+# /etc/logrotate.d/ - it stats the link itself):
+#   sudo cp /home/m3te0r/M3te0rServices/traefik/logrotate/traefik /etc/logrotate.d/traefik
+#   sudo chown root:root /etc/logrotate.d/traefik && sudo chmod 644 /etc/logrotate.d/traefik
+# Keep the deployed copy in sync when changing this file.
 #
 # Notes:
 # - olddir keeps rotated/compressed backups OUTSIDE /var/log/traefik/, so
