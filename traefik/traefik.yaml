@@ -19,7 +19,7 @@ accessLog:
       names:
           User-Agent: keep # log user agent strings
           CF-Connecting-IP: keep # real client IP for tunnel-proxied traffic
-          X-Forwarded-For: keep # client IP resolved by real-ip-mw, used by CrowdSec for attribution
+          X-Forwarded-For: keep # client IP resolved by real-ip-mw, for visibility/debugging
 
 api:
   insecure: true

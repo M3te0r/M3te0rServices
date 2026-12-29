@@ -361,13 +361,15 @@ once, for every service:
   (`trustedIPs: 192.168.2.222/32`, matching the CrowdSec bouncer's
   `forwardedHeadersTrustedIPs`); LAN clients keep their socket IP.
 - It rewrites `X-Real-IP` / `X-Forwarded-For` with the resolved client IP, so
-  backends log the real client, and logs the resolved `X-Forwarded-For` in the
-  access log (`request_X-Forwarded-For` field).
-- The CrowdSec `traefik-logs` parser
-  (`traefik/crowdsec/config/parsers/s01-parse/traefik-logs.yaml`) attributes
-  events to `X-Forwarded-For` → `Cf-Connecting-Ip` → `ClientHost` (fallback),
-  so log-based detection and bans target the real client and match what the
-  bouncer enforces.
+  backends log the real client, and the access log records it in the
+  `request_X-Forwarded-For` field.
+- The CrowdSec bouncer keeps resolving the client IP itself from
+  `Cf-Connecting-IP` (`forwardedHeadersCustomName`), so blocks are enforced
+  against the real client. Caveat: CrowdSec's stock log parser keys on
+  `ClientHost`, which Traefik computes before middlewares run — log-based
+  scenario detection therefore still attributes tunnel traffic to the
+  cloudflared peer (pre-existing behavior). The resolved IP is in the access
+  log if that ever needs revisiting.
 
 To verify: `curl` a service through the tunnel (public DNS) and check
 `traefik/logs/access.log` — `ClientHost` stays `192.168.2.222` while

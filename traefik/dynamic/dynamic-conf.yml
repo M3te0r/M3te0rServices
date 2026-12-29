@@ -14,8 +14,9 @@ http:
     # view would otherwise be the tunnel peer. The plugin only accepts the
     # identity headers from the cloudflared peer (same trust boundary as the
     # CrowdSec bouncer's forwardedHeadersTrustedIPs) and rewrites X-Real-IP /
-    # X-Forwarded-For so backends and the access log (CrowdSec) see the real
-    # client. LAN clients are not trusted: they keep their socket IP.
+    # X-Forwarded-For so backends see the real client and the access log
+    # records it (request_X-Forwarded-For). LAN clients are not trusted: they
+    # keep their socket IP.
     # If cloudflared's address ever changes, update this list AND the bouncer's
     # forwardedHeadersTrustedIPs label in docker-compose.yml.
     real-ip-mw:
