@@ -19,6 +19,7 @@ accessLog:
       names:
           User-Agent: keep # log user agent strings
           CF-Connecting-IP: keep # real client IP for tunnel-proxied traffic
+          X-Forwarded-For: keep # client IP resolved by real-ip-mw, used by CrowdSec for attribution
 
 api:
   insecure: true
@@ -45,6 +46,7 @@ entryPoints:
     address: :80
     http:
       middlewares:
+        - real-ip-mw@file
         - crowdsec-bouncer@docker
       redirections:
         entryPoint:
@@ -64,6 +66,7 @@ entryPoints:
             sans:
               - "*.mete0r.fr"
       middlewares:
+        - real-ip-mw@file
         - rate-limit-mw@file
         - crowdsec-bouncer@docker
         - redirect-tls-mw@file
@@ -80,6 +83,9 @@ experimental:
     bouncer:
       moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
       version: v1.8.4
+    traefik-real-ip:
+      moduleName: github.com/zekihan/traefik-real-ip
+      version: v0.5.0
 
 providers:
   providersThrottleDuration: 2s

@@ -349,6 +349,34 @@ Ensure Cloudflare API tokens have correct permissions:
 
 ---
 
+## Real Client IP Behind the Cloudflare Tunnel
+
+Cloudflare puts the client IP in the `Cf-Connecting-Ip` header (not
+`X-Forwarded-For`), so Traefik only sees the cloudflared peer
+(`192.168.2.222`) as the connection source. The `traefik-real-ip` plugin
+(`real-ip-mw`, applied on the `http` and `https` entrypoints) resolves this
+once, for every service:
+
+- It accepts identity headers **only** from the cloudflared peer
+  (`trustedIPs: 192.168.2.222/32`, matching the CrowdSec bouncer's
+  `forwardedHeadersTrustedIPs`); LAN clients keep their socket IP.
+- It rewrites `X-Real-IP` / `X-Forwarded-For` with the resolved client IP, so
+  backends log the real client, and logs the resolved `X-Forwarded-For` in the
+  access log (`request_X-Forwarded-For` field).
+- The CrowdSec `traefik-logs` parser
+  (`traefik/crowdsec/config/parsers/s01-parse/traefik-logs.yaml`) attributes
+  events to `X-Forwarded-For` → `Cf-Connecting-Ip` → `ClientHost` (fallback),
+  so log-based detection and bans target the real client and match what the
+  bouncer enforces.
+
+To verify: `curl` a service through the tunnel (public DNS) and check
+`traefik/logs/access.log` — `ClientHost` stays `192.168.2.222` while
+`request_X-Forwarded-For` and `request_Cf-Connecting-Ip` hold the real client
+IP. If cloudflared ever moves, update `real-ip-mw` (dynamic-conf.yml) **and**
+the bouncer labels (docker-compose.yml) together.
+
+---
+
 ## References
 
 - [Traefik Documentation](https://doc.traefik.io/)
