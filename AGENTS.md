@@ -76,6 +76,28 @@ access to a specific host is needed.
 - Traefik streams responses by default — SSE/streaming endpoints work as-is;
   no buffering middleware is attached to application routers.
 
+## CrowdSec operations
+
+- The bouncer is a Traefik plugin (labels in `traefik/docker-compose.yml`),
+  authenticating to LAPI with one API key: `CROWDSEC_BOUNCER_API_KEY` in
+  `traefik/.env` on the VM (baked into the container labels at creation).
+- `cscli bouncers list` shows one parent (`boucer-traefik`) plus auto-created
+  `boucer-traefik@<IP>` children: per-IP tracking entries that share that same
+  key (harmless, NOT separate credentials). They cannot be deleted
+  individually and pile up as containers get new Docker IPs — leave them alone
+  unless doing a full reset.
+- **Never delete the parent `boucer-traefik` casually**: it invalidates the
+  only API key and breaks enforcement (401s) until the key is re-injected.
+- **Full reset** (to tidy the list; temporary — children re-accumulate on IP
+  churn; no-gap ordering so enforcement never stops):
+  1. `docker exec crowdsec cscli bouncers add <new-name>` → copy the new key.
+  2. Set `CROWDSEC_BOUNCER_API_KEY=<new-key>` in `traefik/.env` on the VM.
+  3. `cd traefik && docker compose up -d` (recreate — a plain restart won't
+     reload the labels).
+  4. Confirm pulls resume (agent log: `200` on `/v1/decisions/stream`, no 401s).
+  5. `docker exec crowdsec cscli bouncers delete boucer-traefik` (drops the
+     old parent and all its children).
+
 ## LLM VM operations
 
 - llama-swap listens on `9292` on the host (container port `8080`); its config
