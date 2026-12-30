@@ -59,6 +59,13 @@ entryPoints:
           scheme: https
   https:
     address: :443
+    # Cloudflare appends the visitor IP last in X-Forwarded-For; trusting
+    # cloudflared's forwarded headers makes access-log ClientHost the real IP,
+    # so CrowdSec's stock parser attributes alerts correctly (no parser fork).
+    # Keep in sync with the bouncer's forwardedHeadersTrustedIPs (compose).
+    forwardedHeaders:
+      trustedIPs:
+        - "192.168.2.222/32"
     transport:
       respondingTimeouts:
         readTimeout: 600s
