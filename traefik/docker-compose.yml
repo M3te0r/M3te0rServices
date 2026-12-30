@@ -101,6 +101,10 @@ services:
       - traefik.http.middlewares.crowdsec-bouncer.plugin.bouncer.crowdseclapischeme=http
       - traefik.http.middlewares.crowdsec-bouncer.plugin.bouncer.crowdseclapihost=crowdsec:8080
       - traefik.http.middlewares.crowdsec-bouncer.plugin.bouncer.crowdseclapikey=${CROWDSEC_BOUNCER_API_KEY}
+      # cloudflared trust boundary: if its IP changes, update all three together
+      # (this forwardedHeadersTrustedIPs label, real-ip-mw trustedIPs in
+      # dynamic-conf.yml, and the https entrypoint's forwardedHeaders in
+      # traefik.yaml).
       - traefik.http.middlewares.crowdsec-bouncer.plugin.bouncer.forwardedHeadersCustomName=CF-Connecting-IP
       - traefik.http.middlewares.crowdsec-bouncer.plugin.bouncer.forwardedHeadersTrustedIPs=192.168.2.222
       # LAN clients bypass the bouncer (accepted risk: compromised LAN devices

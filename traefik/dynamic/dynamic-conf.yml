@@ -9,16 +9,15 @@ http:
   middlewares:
 
     # Resolve the real client IP for traffic arriving through the Cloudflare
-    # Tunnel (cloudflared at 192.168.2.222): Cloudflare puts the client IP in
-    # Cf-Connecting-Ip, not X-Forwarded-For, and Traefik's ClientHost/backend
-    # view would otherwise be the tunnel peer. The plugin only accepts the
-    # identity headers from the cloudflared peer (same trust boundary as the
-    # CrowdSec bouncer's forwardedHeadersTrustedIPs) and rewrites X-Real-IP /
-    # X-Forwarded-For so backends see the real client and the access log
-    # records it (request_X-Forwarded-For). LAN clients are not trusted: they
-    # keep their socket IP.
-    # If cloudflared's address ever changes, update this list AND the bouncer's
-    # forwardedHeadersTrustedIPs label in docker-compose.yml.
+    # Tunnel (cloudflared at 192.168.2.222). Cloudflare sends the visitor IP in
+    # Cf-Connecting-Ip; this plugin reads it (only from the cloudflared peer)
+    # and rewrites X-Real-IP / X-Forwarded-For so backends log the real client
+    # and the access log records it (request_X-Forwarded-For). LAN clients are
+    # not trusted: they keep their socket IP. (ClientHost attribution is handled
+    # separately by the https entrypoint's forwardedHeaders trust.)
+    # cloudflared trust boundary: if its IP changes, update all three together
+    # (this middleware, the https entrypoint's forwardedHeaders in traefik.yaml,
+    # and the bouncer's forwardedHeadersTrustedIPs in docker-compose.yml).
     real-ip-mw:
       plugin:
         traefik-real-ip:
