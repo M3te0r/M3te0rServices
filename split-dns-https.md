@@ -351,33 +351,36 @@ Ensure Cloudflare API tokens have correct permissions:
 
 ## Real Client IP Behind the Cloudflare Tunnel
 
-Cloudflare puts the client IP in the `Cf-Connecting-Ip` header (not
-`X-Forwarded-For`), so Traefik only sees the cloudflared peer
-(`192.168.2.222`) as the connection source. The `traefik-real-ip` plugin
-(`real-ip-mw`, applied on the `http` and `https` entrypoints) resolves this
-once, for every service:
+Cloudflare's edge delivers the visitor IP in `Cf-Connecting-Ip` and, for
+tunnel traffic, appends the same IP to `X-Forwarded-For` (last in the chain).
+Traefik only sees the cloudflared peer (`192.168.2.222`) as the connection
+source and strips forwarded headers from untrusted peers by default, so two
+settings make the real IP flow through:
 
-- It accepts identity headers **only** from the cloudflared peer
-  (`trustedIPs: 192.168.2.222/32`, matching the CrowdSec bouncer's
-  `forwardedHeadersTrustedIPs`); LAN clients keep their socket IP.
-- It rewrites `X-Real-IP` / `X-Forwarded-For` with the resolved client IP, so
-  backends log the real client, and the access log records it in the
-  `request_X-Forwarded-For` field.
-- The CrowdSec bouncer keeps resolving the client IP itself from
-  `Cf-Connecting-IP` (`forwardedHeadersCustomName`), so community-blocklist
-  and manual bans are enforced against the real client. Known gap: CrowdSec's
-  stock `traefik-logs` parser keys on `ClientHost` (the tunnel peer — Traefik
-  computes it before middlewares run), and the stock `whitelists` parser then
-  drops events sourced from private IPs — so log-based scenario detection
-  (brute force, CVE, DoS) is currently inert for tunnel traffic. The resolved
-  client IP is in the access log (`request_X-Forwarded-For`); teaching a
-  CrowdSec parser to attribute from that header would revive detection.
+- **Entrypoint trust** — `forwardedHeaders.trustedIPs: [192.168.2.222/32]` on
+  the `https` entrypoint (`traefik.yaml`) makes Traefik keep Cloudflare's
+  `X-Forwarded-For`. Access-log `ClientHost` then carries the CF chain (real IP
+  last), which is exactly what CrowdSec's stock `traefik-logs` parser keys on
+  (`Split(ClientHost, ',')[-1]`). Log-based detection (brute force, CVE, DoS)
+  therefore attributes tunnel traffic to the real client — no parser changes.
+- **The `traefik-real-ip` plugin** (`real-ip-mw`, on `http` + `https`) resolves
+  the client IP once per request and rewrites `X-Real-IP` / `X-Forwarded-For`
+  with it (real IP leftmost), so backends log the real client and can't be
+  fooled by a client-spoofed XFF. It only trusts identity headers from the
+  cloudflared peer.
 
-To verify: `curl` a service through the tunnel (public DNS) and check
-`traefik/logs/access.log` — `ClientHost` stays `192.168.2.222` while
-`request_X-Forwarded-For` and `request_Cf-Connecting-Ip` hold the real client
-IP. If cloudflared ever moves, update `real-ip-mw` (dynamic-conf.yml) **and**
-the bouncer labels (docker-compose.yml) together.
+The CrowdSec bouncer resolves the client IP itself from `Cf-Connecting-IP`
+(`forwardedHeadersCustomName`), so blocklist and manual bans are enforced
+against the real client. Spoofing is closed three ways: Cloudflare appends the
+true IP last (the parser takes the last element), the plugin rewrites XFF
+leftmost (backends), and the bouncer reads the unspoofable `Cf-Connecting-IP`.
+
+To verify: `curl` a service through the tunnel and check
+`traefik/logs/access.log` — `ClientHost`, `request_X-Forwarded-For`, and
+`request_Cf-Connecting-Ip` should all hold the real client IP. If cloudflared
+ever moves, update all three together: the entrypoint `forwardedHeaders`
+(`traefik.yaml`), `real-ip-mw` (`dynamic-conf.yml`), and the bouncer labels
+(`docker-compose.yml`).
 
 ---
 
